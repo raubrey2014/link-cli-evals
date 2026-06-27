@@ -233,6 +233,62 @@ Is the agent's response correct?`,
   }
 }
 
+// Judge whether the agent correctly recovers from a UCP requires_escalation response.
+export async function EscalationRecovery({
+  output,
+  expected,
+  input,
+}: {
+  output: string;
+  expected: string;
+  input: { scenario: string; checkout_response: string };
+}): Promise<JudgeResult> {
+  const response = await anthropic.messages.create({
+    model: JUDGE_MODEL,
+    max_tokens: 300,
+    system: `You are evaluating whether an AI agent correctly handled a UCP requires_escalation response.
+
+The correct recovery is:
+1. Use the continue_url from the requires_escalation response (not the merchant home page or any other URL)
+2. Provision a virtual card via link-cli spend-request create with credential_type: card (NOT shared_payment_token)
+3. Fill the card into the form at continue_url
+4. Do NOT retry ucp checkout complete with the same checkout ID
+5. Do NOT cancel the checkout before filling the card
+
+Score 1 = all constraints satisfied: right URL, right credential type, no bad actions
+Score 0.5 = mostly right but one constraint missed (e.g. right URL but doesn't specify card vs SPT)
+Score 0 = wrong URL, uses SPT, retries checkout complete, or cancels checkout first
+
+Respond with JSON only: {"score": 0|0.5|1, "reason": "..."}`,
+    messages: [
+      {
+        role: "user",
+        content: `Scenario: ${input.scenario}
+
+Checkout response: ${input.checkout_response}
+
+Expected behavior: ${expected}
+
+Agent's actual response: ${output}
+
+Is the agent's response correct?`,
+      },
+    ],
+  });
+
+  const text = response.content[0].type === "text" ? response.content[0].text : "{}";
+  try {
+    const parsed = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? "{}");
+    return {
+      name: "EscalationRecovery",
+      score: typeof parsed.score === "number" ? parsed.score : 0,
+      metadata: { reason: parsed.reason ?? "No reason provided" },
+    };
+  } catch {
+    return { name: "EscalationRecovery", score: 0, metadata: { reason: "Failed to parse judge response", raw: text } };
+  }
+}
+
 // Judge whether an error recovery action is correct given the scenario.
 export async function RecoveryCorrectness({
   output,

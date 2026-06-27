@@ -19,6 +19,7 @@ Eval suite ensuring the `create-payment-credential` skill in link-cli behaves co
 | `ucp-commands` | Correct `link-cli ucp` command and flags | LLM judge |
 | `ucp-order-status` | Order status reporting; no hallucinated actions | LLM judge |
 | `ucp-cancellation` | Right cancel target at each flow stage | LLM judge |
+| `ucp-escalation` | Recovery steps when checkout complete returns `requires_escalation` | LLM judge |
 | `outcome-reporting` | Correct `link-cli report` command and classification | LLM judge |
 
 ## Setup
