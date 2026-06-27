@@ -15,6 +15,7 @@ import { Eval } from "braintrust";
 import { anthropic, TASK_MODEL } from "../lib/anthropic";
 import { orderStatusDataset, OrderStatusInput } from "../datasets/ucp-order-status";
 import { OrderActionCorrectness } from "../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI.
 
@@ -29,7 +30,8 @@ UCP ORDER RULES:
 Based on the order response, provide accurate status and next steps.`;
 
 Eval("link-cli-create-payment-credential", {
-  experimentName: "ucp-order-status-v1",
+  experimentName: experimentName("ucp-order-status"),
+  metadata: ciMetadata(),
 
   data: orderStatusDataset,
 

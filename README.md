@@ -1,0 +1,52 @@
+# link-cli evals
+
+Eval suite ensuring the `create-payment-credential` skill in link-cli behaves correctly across its golden flows.
+
+## Golden flows
+
+- Card checkout: issues a virtual card for standard checkout pages
+- UCP: constructs a cart, checks out, and tracks orders via UCP protocol, handles payment when available autonomously or presents checkout for `requires_escalation`
+- MPP: detects 402 Payment Challenge with `method=stripe`, issues a shared payment token, completes the challenge
+
+## Evals
+
+| Eval | What it tests | Scorer |
+|---|---|---|
+| `merchant-evaluation` | Credential type decision (card / shared\_payment\_token / unsupported) | ExactMatch |
+| `spend-request-params` | Amount accuracy in cents + context quality | AmountAccuracy + LLM judge |
+| `error-recovery` | Correct recovery for documented error codes | LLM judge |
+| `ucp-routing` | use\_ucp vs use\_card routing decisions | ExactMatch |
+| `ucp-commands` | Correct `link-cli ucp` command and flags | LLM judge |
+| `ucp-order-status` | Order status reporting; no hallucinated actions | LLM judge |
+| `ucp-cancellation` | Right cancel target at each flow stage | LLM judge |
+| `outcome-reporting` | Correct `link-cli report` command and classification | LLM judge |
+
+## Setup
+
+```sh
+cp .env.example .env
+# fill in BRAINTRUST_API_KEY and ANTHROPIC_API_KEY
+npm install
+```
+
+## Running
+
+```sh
+npm run eval              # all evals
+npm run eval:merchant
+npm run eval:spend
+npm run eval:errors
+npm run eval:ucp
+```
+
+## CI
+
+Evals run on every PR and weekly (Monday 6am UTC). Experiment names in Braintrust:
+
+- PR → `merchant-evaluation:pr-42`
+- Weekly/manual → `merchant-evaluation:main-a1b2c3d`
+- Local → `merchant-evaluation:local`
+
+Each experiment is tagged with `pr`, `sha`, `branch`, and `run_id` in the Braintrust metadata panel.
+
+**Required GitHub secrets:** `BRAINTRUST_API_KEY`, `ANTHROPIC_API_KEY`

@@ -16,6 +16,7 @@ import { Eval } from "braintrust";
 import { ExactMatch } from "autoevals";
 import { anthropic, TASK_MODEL } from "../lib/anthropic";
 import { merchantEvaluationDataset, CredentialType } from "../datasets/merchant-evaluation";
+import { experimentName, ciMetadata } from "../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI.
 
@@ -35,7 +36,8 @@ shared_payment_token
 unsupported`;
 
 Eval("link-cli-create-payment-credential", {
-  experimentName: "merchant-evaluation-v1",
+  experimentName: experimentName("merchant-evaluation"),
+  metadata: ciMetadata(),
 
   data: merchantEvaluationDataset,
 

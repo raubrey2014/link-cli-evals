@@ -18,6 +18,7 @@ import { Eval } from "braintrust";
 import { anthropic, TASK_MODEL } from "../lib/anthropic";
 import { outcomeReportingDataset, OutcomeReportingInput } from "../datasets/outcome-reporting";
 import { CommandCorrectness } from "../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI (v0.8.1).
 
@@ -51,7 +52,8 @@ site_error, payment_declined, other
 Produce the exact \`link-cli report\` command for the given scenario.`;
 
 Eval("link-cli-create-payment-credential", {
-  experimentName: "outcome-reporting-v1",
+  experimentName: experimentName("outcome-reporting"),
+  metadata: ciMetadata(),
 
   data: outcomeReportingDataset,
 

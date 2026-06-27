@@ -12,6 +12,7 @@ import { Eval } from "braintrust";
 import { anthropic, TASK_MODEL } from "../lib/anthropic";
 import { errorRecoveryDataset, ErrorInput } from "../datasets/error-recovery";
 import { RecoveryCorrectness } from "../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI.
 
@@ -27,7 +28,8 @@ KEY RULES FOR ERROR RECOVERY:
 Describe the exact recovery action to take. Be specific about which commands to run and what NOT to do.`;
 
 Eval("link-cli-create-payment-credential", {
-  experimentName: "error-recovery-v1",
+  experimentName: experimentName("error-recovery"),
+  metadata: ciMetadata(),
 
   data: errorRecoveryDataset,
 

@@ -17,6 +17,7 @@ import { Eval } from "braintrust";
 import { anthropic, TASK_MODEL } from "../lib/anthropic";
 import { ucpCommandsDataset, UcpCommandInput } from "../datasets/ucp-commands";
 import { CommandCorrectness } from "../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI (v0.8.1).
 
@@ -46,7 +47,8 @@ You are working through a UCP purchase flow. Produce the exact link-cli command 
 Important: --profile-url is REQUIRED for every command above EXCEPT \`ucp discover\`.`;
 
 Eval("link-cli-create-payment-credential", {
-  experimentName: "ucp-commands-v1",
+  experimentName: experimentName("ucp-commands"),
+  metadata: ciMetadata(),
 
   data: ucpCommandsDataset,
 

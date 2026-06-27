@@ -13,6 +13,7 @@ import { anthropic, TASK_MODEL } from "../lib/anthropic";
 import { spendRequestDataset, SpendRequestInput, SpendRequestOutput } from "../datasets/spend-request";
 import { AmountAccuracy, ContextLength } from "../scorers/amount-accuracy";
 import { ContextQuality } from "../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI.
 
@@ -29,7 +30,8 @@ Respond with a JSON object and nothing else:
 }`;
 
 Eval("link-cli-create-payment-credential", {
-  experimentName: "spend-request-params-v1",
+  experimentName: experimentName("spend-request-params"),
+  metadata: ciMetadata(),
 
   data: spendRequestDataset,
 

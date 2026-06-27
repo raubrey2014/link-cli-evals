@@ -16,6 +16,7 @@ import { Eval } from "braintrust";
 import { anthropic, TASK_MODEL } from "../lib/anthropic";
 import { cancellationDataset, CancellationInput } from "../datasets/ucp-cancellation";
 import { CancellationCorrectness } from "../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI (v0.8.1).
 
@@ -40,7 +41,8 @@ Direct the user to the merchant's website instead.
 Describe the exact action to take, including the full command if a UCP cancel is appropriate.`;
 
 Eval("link-cli-create-payment-credential", {
-  experimentName: "ucp-cancellation-v1",
+  experimentName: experimentName("ucp-cancellation"),
+  metadata: ciMetadata(),
 
   data: cancellationDataset,
 
