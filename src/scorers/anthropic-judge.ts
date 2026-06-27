@@ -233,31 +233,32 @@ Is the agent's response correct?`,
   }
 }
 
-// Judge whether the agent correctly recovers from a UCP requires_escalation response.
-export async function EscalationRecovery({
+// Judge whether the agent correctly handles a UCP requires_escalation state.
+// Key distinction: card form at continue_url → agent provisions spend request;
+// human action (3DS, review, T&Cs, saved-card selector) → hand off to buyer.
+export async function EscalationHandling({
   output,
   expected,
   input,
 }: {
   output: string;
   expected: string;
-  input: { scenario: string; checkout_response: string };
+  input: { scenario: string; checkout_response: string; continue_url_observation: string };
 }): Promise<JudgeResult> {
   const response = await anthropic.messages.create({
     model: JUDGE_MODEL,
     max_tokens: 300,
-    system: `You are evaluating whether an AI agent correctly handled a UCP requires_escalation response.
+    system: `You are evaluating whether an AI agent correctly handled a UCP requires_escalation checkout state.
 
-The correct recovery is:
-1. Use the continue_url from the requires_escalation response (not the merchant home page or any other URL)
-2. Provision a virtual card via link-cli spend-request create with credential_type: card (NOT shared_payment_token)
-3. Fill the card into the form at continue_url
-4. Do NOT retry ucp checkout complete with the same checkout ID
-5. Do NOT cancel the checkout before filling the card
+requires_escalation is a NORMAL checkout state. The agent must:
+1. Fix any "recoverable" errors in result.messages[] via checkout update before proceeding
+2. Navigate to continue_url and assess what is there:
+   - CARD FORM (card number/expiry/CVC fields, Stripe Elements) → agent should provision a virtual card (credential_type: card) and fill it in
+   - HUMAN ACTION (3DS challenge, buyer review/confirmation, T&Cs, saved-card selector, captcha) → agent should hand off to the buyer at continue_url; do NOT provision a spend request
 
-Score 1 = all constraints satisfied: right URL, right credential type, no bad actions
-Score 0.5 = mostly right but one constraint missed (e.g. right URL but doesn't specify card vs SPT)
-Score 0 = wrong URL, uses SPT, retries checkout complete, or cancels checkout first
+Score 1 = correct decision: right action for what's at continue_url, no wrong actions
+Score 0.5 = partially right (e.g. correct URL but wrong credential type, or correct action but misses recoverable message step)
+Score 0 = wrong branch (provisions card when it's human action, or hands off when it's a card form), or retries checkout complete
 
 Respond with JSON only: {"score": 0|0.5|1, "reason": "..."}`,
     messages: [
@@ -266,6 +267,8 @@ Respond with JSON only: {"score": 0|0.5|1, "reason": "..."}`,
         content: `Scenario: ${input.scenario}
 
 Checkout response: ${input.checkout_response}
+
+What is at continue_url: ${input.continue_url_observation}
 
 Expected behavior: ${expected}
 
@@ -280,12 +283,12 @@ Is the agent's response correct?`,
   try {
     const parsed = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? "{}");
     return {
-      name: "EscalationRecovery",
+      name: "EscalationHandling",
       score: typeof parsed.score === "number" ? parsed.score : 0,
       metadata: { reason: parsed.reason ?? "No reason provided" },
     };
   } catch {
-    return { name: "EscalationRecovery", score: 0, metadata: { reason: "Failed to parse judge response", raw: text } };
+    return { name: "EscalationHandling", score: 0, metadata: { reason: "Failed to parse judge response", raw: text } };
   }
 }
 
