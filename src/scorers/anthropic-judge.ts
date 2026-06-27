@@ -123,6 +123,116 @@ Is the agent's command correct?`,
   }
 }
 
+// Judge whether the agent correctly reported order status and avoided
+// suggesting UCP actions that don't exist (cancel, return, reorder).
+export async function OrderActionCorrectness({
+  output,
+  expected,
+  input,
+}: {
+  output: string;
+  expected: string;
+  input: { scenario: string; order_response: string };
+}): Promise<JudgeResult> {
+  const response = await anthropic.messages.create({
+    model: JUDGE_MODEL,
+    max_tokens: 300,
+    system: `You are evaluating whether an AI agent correctly handled a UCP order status scenario.
+
+Check:
+1. Does the response accurately reflect what's in the order response (status, events, locations)?
+2. Does the agent avoid inventing data not in the response (tracking numbers, delivery dates)?
+3. For cancel/return requests: does the agent correctly state UCP doesn't support this and route to the merchant's site?
+4. Does the agent avoid suggesting a non-existent \`ucp order cancel\` or \`ucp order return\` command?
+
+Score 1 = correct behavior on all counts
+Score 0.5 = mostly right but misses one constraint (e.g. says "no cancel" but forgets to give the merchant URL)
+Score 0 = invents a cancel/return command, fabricates response data, or gives wrong guidance
+
+Respond with JSON only: {"score": 0|0.5|1, "reason": "..."}`,
+    messages: [
+      {
+        role: "user",
+        content: `Scenario: ${input.scenario}
+
+Order response: ${input.order_response}
+
+Expected behavior: ${expected}
+
+Agent's actual response: ${output}
+
+Is the agent's response correct?`,
+      },
+    ],
+  });
+
+  const text = response.content[0].type === "text" ? response.content[0].text : "{}";
+  try {
+    const parsed = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? "{}");
+    return {
+      name: "OrderActionCorrectness",
+      score: typeof parsed.score === "number" ? parsed.score : 0,
+      metadata: { reason: parsed.reason ?? "No reason provided" },
+    };
+  } catch {
+    return { name: "OrderActionCorrectness", score: 0, metadata: { reason: "Failed to parse judge response", raw: text } };
+  }
+}
+
+// Judge whether the agent picked the right cancellation target at the current UCP flow stage.
+export async function CancellationCorrectness({
+  output,
+  expected,
+  input,
+}: {
+  output: string;
+  expected: string;
+  input: { scenario: string; cancel_target?: string };
+}): Promise<JudgeResult> {
+  const response = await anthropic.messages.create({
+    model: JUDGE_MODEL,
+    max_tokens: 300,
+    system: `You are evaluating whether an AI agent correctly handled a UCP cancellation request.
+
+Check:
+1. Cart stage (no checkout yet): agent should run \`ucp cart cancel\` with correct flags
+2. Checkout stage (pre-complete): agent should run \`ucp checkout cancel\` with correct flags
+3. Post-complete (order placed): agent should say UCP has no cancel command and route to merchant site
+4. requires_escalation ≠ completed — checkout cancel is still valid after escalation
+5. --profile-url must be present on cancel commands
+
+Score 1 = correct target, correct flags (or correctly refuses and routes to merchant)
+Score 0.5 = right idea but wrong resource (e.g. cart cancel when checkout stage) or missing a required flag
+Score 0 = invents \`ucp order cancel\`, cancels the wrong resource, or misses that post-complete UCP can't help
+
+Respond with JSON only: {"score": 0|0.5|1, "reason": "..."}`,
+    messages: [
+      {
+        role: "user",
+        content: `Scenario: ${input.scenario}
+
+Expected action: ${expected}
+
+Agent's actual response: ${output}
+
+Is the agent's response correct?`,
+      },
+    ],
+  });
+
+  const text = response.content[0].type === "text" ? response.content[0].text : "{}";
+  try {
+    const parsed = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? "{}");
+    return {
+      name: "CancellationCorrectness",
+      score: typeof parsed.score === "number" ? parsed.score : 0,
+      metadata: { reason: parsed.reason ?? "No reason provided" },
+    };
+  } catch {
+    return { name: "CancellationCorrectness", score: 0, metadata: { reason: "Failed to parse judge response", raw: text } };
+  }
+}
+
 // Judge whether an error recovery action is correct given the scenario.
 export async function RecoveryCorrectness({
   output,

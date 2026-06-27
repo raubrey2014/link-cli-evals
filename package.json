@@ -2,7 +2,7 @@
   "name": "link-cli-evals",
   "version": "1.0.0",
   "scripts": {
-    "eval": "braintrust eval src/evals/merchant-evaluation.eval.ts src/evals/spend-request.eval.ts src/evals/error-recovery.eval.ts src/evals/ucp-routing.eval.ts src/evals/ucp-commands.eval.ts",
+    "eval": "braintrust eval src/evals/merchant-evaluation.eval.ts src/evals/spend-request.eval.ts src/evals/error-recovery.eval.ts src/evals/ucp-routing.eval.ts src/evals/ucp-commands.eval.ts src/evals/ucp-order-status.eval.ts src/evals/ucp-cancellation.eval.ts src/evals/outcome-reporting.eval.ts",
     "eval:ucp": "braintrust eval src/evals/ucp-routing.eval.ts src/evals/ucp-commands.eval.ts",
     "eval:merchant": "braintrust eval src/evals/merchant-evaluation.eval.ts",
     "eval:spend": "braintrust eval src/evals/spend-request.eval.ts",
