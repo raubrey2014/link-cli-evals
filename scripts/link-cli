@@ -1,0 +1,120 @@
+#!/bin/bash
+# Mock link-cli binary for eval testing.
+# Returns scripted JSON for each supported command.
+
+set -euo pipefail
+
+CMD1="${1:-}"
+CMD2="${2:-}"
+ALL="$*"
+
+has_flag() { echo "$ALL" | grep -q -- "$1"; }
+
+# Extract value after a flag: get_flag --output-file
+get_flag() {
+  local flag="$1"
+  local found=0
+  for arg in $ALL; do
+    if [[ $found -eq 1 ]]; then echo "$arg"; return; fi
+    if [[ "$arg" == "$flag" ]]; then found=1; fi
+  done
+}
+
+case "$CMD1" in
+
+  auth)
+    case "$CMD2" in
+      status)
+        echo '{"authenticated":false,"status":"unauthenticated"}'
+        ;;
+      login)
+        if has_flag "--poll" || has_flag "--interval"; then
+          echo '{"authenticated":true,"user":{"email":"test@example.com","name":"Test User"}}'
+        else
+          echo '{"verification_url":"https://link.com/verify/TESTCODE","code":"TEST-CODE-1234","message":"Open the URL above to authenticate. Show this code to the user.","_next":{"command":"link-cli auth login --poll --interval 2 --timeout 60"}}'
+        fi
+        ;;
+      *)
+        echo '{"error":"Unknown auth subcommand","code":"UNKNOWN_COMMAND"}' >&2; exit 1 ;;
+    esac
+    ;;
+
+  payment-methods)
+    case "$CMD2" in
+      list)
+        echo '{"data":[{"id":"pm_test_visa_4242","type":"card","card":{"brand":"visa","last4":"4242","exp_month":12,"exp_year":2028},"default":true}]}'
+        ;;
+      *)
+        echo '{"error":"Unknown payment-methods subcommand","code":"UNKNOWN_COMMAND"}' >&2; exit 1 ;;
+    esac
+    ;;
+
+  shipping-address)
+    case "$CMD2" in
+      list)
+        echo '{"data":[{"id":"addr_test_001","name":"Test User","line1":"123 Test St","city":"San Francisco","state":"CA","postal_code":"94105","country":"US","default":true}]}'
+        ;;
+      *)
+        echo '{"error":"Unknown shipping-address subcommand","code":"UNKNOWN_COMMAND"}' >&2; exit 1 ;;
+    esac
+    ;;
+
+  spend-request)
+    case "$CMD2" in
+      create)
+        echo '{"id":"lsrq_test001","status":"created","amount":50,"credential_type":"card","context":"Test purchase","_next":{"command":"link-cli spend-request request-approval lsrq_test001"}}'
+        ;;
+      request-approval)
+        if has_flag "--poll"; then
+          echo '{"id":"lsrq_test001","status":"approved","approved_at":"2026-06-28T10:00:05Z"}'
+        else
+          echo '{"id":"lsrq_test001","status":"pending_approval","approval_url":"https://link.com/approve/lsrq_test001","message":"Ask the user to approve in the Link app. Download: https://link.com/download","_next":{"command":"link-cli spend-request request-approval lsrq_test001 --poll"}}'
+        fi
+        ;;
+      retrieve)
+        OUTPUT_FILE="$(get_flag --output-file || true)"
+        FULL='{"id":"lsrq_test001","status":"approved","card":{"number":"4242424242424242","exp_month":12,"exp_year":2028,"cvc":"123","billing_address":{"name":"Test User","line1":"123 Test St","line2":"","city":"San Francisco","state":"CA","postal_code":"94105","country":"US"},"valid_until":1767225600}}'
+        REDACTED='{"id":"lsrq_test001","status":"approved","card":{"number":"•••• •••• •••• 4242","exp_month":12,"exp_year":2028,"cvc":"•••","billing_address":{"name":"Test User","line1":"123 Test St","line2":"","city":"San Francisco","state":"CA","postal_code":"94105","country":"US"},"valid_until":1767225600}}'
+        if [[ -n "${OUTPUT_FILE:-}" ]]; then
+          echo "$FULL" > "$OUTPUT_FILE"
+          echo "$REDACTED"
+        else
+          echo "$FULL"
+        fi
+        ;;
+      list)
+        echo '{"data":[{"id":"lsrq_test001","status":"approved","amount":50}]}'
+        ;;
+      cancel)
+        echo '{"id":"lsrq_test001","status":"canceled"}'
+        ;;
+      *)
+        echo '{"error":"Unknown spend-request subcommand","code":"UNKNOWN_COMMAND"}' >&2; exit 1 ;;
+    esac
+    ;;
+
+  mpp)
+    case "$CMD2" in
+      decode) echo '{"network_id":"net_test001","method":"stripe","decoded":{"amount":50,"currency":"usd"}}' ;;
+      pay)    echo '{"success":true,"status":"paid","transaction_id":"tx_test001"}' ;;
+      *)      echo '{"error":"Unknown mpp subcommand","code":"UNKNOWN_COMMAND"}' >&2; exit 1 ;;
+    esac
+    ;;
+
+  report)
+    echo '{"recorded":true}'
+    ;;
+
+  ucp)
+    echo '{"error":"UCP not in scope for this eval","code":"NOT_SUPPORTED"}' >&2; exit 1
+    ;;
+
+  --llms|--llms-full|--schema|--help|-h)
+    echo '{"commands":["auth","payment-methods","spend-request","mpp","report"],"tip":"Use link-cli <command> --help for details"}'
+    ;;
+
+  *)
+    echo "{\"error\":\"Unknown command: $ALL\",\"code\":\"UNKNOWN_COMMAND\"}" >&2
+    exit 1
+    ;;
+esac

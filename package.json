@@ -7,12 +7,14 @@
     "eval:merchant": "braintrust eval src/evals/merchant-evaluation.eval.ts",
     "eval:spend": "braintrust eval src/evals/spend-request.eval.ts",
     "eval:errors": "braintrust eval src/evals/error-recovery.eval.ts",
+    "eval:flow": "braintrust eval src/evals/full-flow.eval.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.36.0",
     "autoevals": "^0.0.114",
-    "braintrust": "^0.0.179"
+    "braintrust": "^0.0.179",
+    "playwright": "^1.61.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
