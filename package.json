@@ -8,6 +8,9 @@
     "eval:spend": "braintrust eval src/evals/spend-request.eval.ts",
     "eval:errors": "braintrust eval src/evals/error-recovery.eval.ts",
     "eval:flow": "braintrust eval src/evals/full-flow.eval.ts",
+    "eval:lpt": "braintrust eval src/evals/lpt-discovery-before.eval.ts src/evals/lpt-discovery-after.eval.ts",
+    "eval:lpt-before": "braintrust eval src/evals/lpt-discovery-before.eval.ts",
+    "eval:lpt-after": "braintrust eval src/evals/lpt-discovery-after.eval.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
