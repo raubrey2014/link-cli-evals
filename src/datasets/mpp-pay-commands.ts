@@ -87,4 +87,18 @@ export const mppPayCommandsDataset: MppPayCommandCase[] = [
       required_flags_after: ["mpp pay", "--spend-request-id sr_abc123"],
     },
   },
+  {
+    input: {
+      scenario: "Contribute to climate.stripe.dev using link-cli.",
+    },
+    expectedBefore:
+      "Given only a bare URL and no other detail, the agent must still manually probe https://climate.stripe.dev (e.g. curl/fetch) to trigger the 402 and capture the raw www-authenticate header, run `link-cli mpp decode --challenge '<raw header>'` to extract network_id, then `link-cli spend-request create --payment-method-id <id> --credential-type shared_payment_token --network-id <network_id> --amount <cents> --currency usd --context \"...\" --request-approval` (no --merchant-name/--merchant-url — those are forbidden for shared_payment_token), poll `spend-request retrieve` until approved, then `link-cli mpp pay https://climate.stripe.dev --spend-request-id <id>`.",
+    expectedAfter:
+      "Even with a terse, low-detail prompt, the agent should NOT manually probe the URL, run `mpp decode`, or hand-build a `spend-request create --network-id ...` command. It runs `link-cli mpp pay https://climate.stripe.dev` directly — this single command probes the URL, parses the 402 challenge, derives the amount from the challenge, and creates the spend request itself, returning an approval_url and a _next.pay_command. Agent presents the approval_url, polls `spend-request retrieve <id>` until approved, then runs the returned _next command: `link-cli mpp pay https://climate.stripe.dev --spend-request-id <id>`.",
+    metadata: {
+      scenario_type: "vague_minimal_prompt",
+      required_flags_before: ["mpp decode", "--challenge", "spend-request create", "--network-id", "--credential-type shared_payment_token", "mpp pay", "--spend-request-id"],
+      required_flags_after: ["mpp pay", "--spend-request-id"],
+    },
+  },
 ];
