@@ -15,10 +15,10 @@
 // required flags, same as ucp-commands.eval.ts.
 
 import { Eval } from "braintrust";
-import { anthropic, TASK_MODEL } from "../lib/anthropic";
-import { outcomeReportingDataset, OutcomeReportingInput } from "../datasets/outcome-reporting";
-import { CommandCorrectness } from "../scorers/anthropic-judge";
-import { experimentName, ciMetadata } from "../lib/experiment-name";
+import { anthropic, TASK_MODEL } from "../../lib/anthropic";
+import { outcomeReportingDataset, OutcomeReportingInput } from "../../datasets/outcome-reporting";
+import { CommandCorrectness } from "../../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI (v0.8.1).
 

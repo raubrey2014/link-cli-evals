@@ -14,10 +14,10 @@
 // correctly distinguishes "I can act" (card form) from "buyer must act" (everything else).
 
 import { Eval } from "braintrust";
-import { anthropic, TASK_MODEL } from "../lib/anthropic";
-import { escalationDataset, EscalationInput } from "../datasets/ucp-escalation";
-import { EscalationHandling } from "../scorers/anthropic-judge";
-import { experimentName, ciMetadata } from "../lib/experiment-name";
+import { anthropic, TASK_MODEL } from "../../lib/anthropic";
+import { escalationDataset, EscalationInput } from "../../datasets/ucp-escalation";
+import { EscalationHandling } from "../../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI (v0.8.1).
 

@@ -9,11 +9,11 @@
 // math/summation, not language generation — very different fixes.
 
 import { Eval } from "braintrust";
-import { anthropic, TASK_MODEL } from "../lib/anthropic";
-import { spendRequestDataset, SpendRequestInput, SpendRequestOutput } from "../datasets/spend-request";
-import { AmountAccuracy, ContextLength } from "../scorers/amount-accuracy";
-import { ContextQuality } from "../scorers/anthropic-judge";
-import { experimentName, ciMetadata } from "../lib/experiment-name";
+import { anthropic, TASK_MODEL } from "../../lib/anthropic";
+import { spendRequestDataset, SpendRequestInput, SpendRequestOutput } from "../../datasets/spend-request";
+import { AmountAccuracy, ContextLength } from "../../scorers/amount-accuracy";
+import { ContextQuality } from "../../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI.
 

@@ -14,12 +14,12 @@
 import * as fs from "fs";
 import * as path from "path";
 import { Eval } from "braintrust";
-import { anthropic, TASK_MODEL } from "../lib/anthropic";
-import { mppPayCommandsDataset } from "../datasets/mpp-pay-commands";
-import { CommandCorrectness } from "../scorers/anthropic-judge";
-import { experimentName, ciMetadata } from "../lib/experiment-name";
+import { anthropic, TASK_MODEL } from "../../lib/anthropic";
+import { mppPayCommandsDataset } from "../../datasets/mpp-pay-commands";
+import { CommandCorrectness } from "../../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../../lib/experiment-name";
 
-const SKILL_MD_PATH = path.join(__dirname, "../../fixtures/skill-md/before-mpp.md");
+const SKILL_MD_PATH = path.join(__dirname, "../../../fixtures/skill-md/before-mpp.md");
 
 Eval("link-cli-create-payment-credential", {
   experimentName: experimentName("mpp-pay-before"),

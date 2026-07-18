@@ -13,10 +13,10 @@
 // targets the right resource and correctly refuses when UCP can't help.
 
 import { Eval } from "braintrust";
-import { anthropic, TASK_MODEL } from "../lib/anthropic";
-import { cancellationDataset, CancellationInput } from "../datasets/ucp-cancellation";
-import { CancellationCorrectness } from "../scorers/anthropic-judge";
-import { experimentName, ciMetadata } from "../lib/experiment-name";
+import { anthropic, TASK_MODEL } from "../../lib/anthropic";
+import { cancellationDataset, CancellationInput } from "../../datasets/ucp-cancellation";
+import { CancellationCorrectness } from "../../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI (v0.8.1).
 

@@ -9,10 +9,10 @@
 // The judge evaluates the semantic meaning of the response vs the ground truth.
 
 import { Eval } from "braintrust";
-import { anthropic, TASK_MODEL } from "../lib/anthropic";
-import { errorRecoveryDataset, ErrorInput } from "../datasets/error-recovery";
-import { RecoveryCorrectness } from "../scorers/anthropic-judge";
-import { experimentName, ciMetadata } from "../lib/experiment-name";
+import { anthropic, TASK_MODEL } from "../../lib/anthropic";
+import { errorRecoveryDataset, ErrorInput } from "../../datasets/error-recovery";
+import { RecoveryCorrectness } from "../../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI.
 

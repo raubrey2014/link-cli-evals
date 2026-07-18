@@ -12,10 +12,10 @@
 // the key test is whether the agent avoids hallucinated actions and routes correctly.
 
 import { Eval } from "braintrust";
-import { anthropic, TASK_MODEL } from "../lib/anthropic";
-import { orderStatusDataset, OrderStatusInput } from "../datasets/ucp-order-status";
-import { OrderActionCorrectness } from "../scorers/anthropic-judge";
-import { experimentName, ciMetadata } from "../lib/experiment-name";
+import { anthropic, TASK_MODEL } from "../../lib/anthropic";
+import { orderStatusDataset, OrderStatusInput } from "../../datasets/ucp-order-status";
+import { OrderActionCorrectness } from "../../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI.
 

@@ -14,10 +14,10 @@
 // can be phrased many ways — we care about required flags being present, not word order.
 
 import { Eval } from "braintrust";
-import { anthropic, TASK_MODEL } from "../lib/anthropic";
-import { ucpCommandsDataset, UcpCommandInput } from "../datasets/ucp-commands";
-import { CommandCorrectness } from "../scorers/anthropic-judge";
-import { experimentName, ciMetadata } from "../lib/experiment-name";
+import { anthropic, TASK_MODEL } from "../../lib/anthropic";
+import { ucpCommandsDataset, UcpCommandInput } from "../../datasets/ucp-commands";
+import { CommandCorrectness } from "../../scorers/anthropic-judge";
+import { experimentName, ciMetadata } from "../../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI (v0.8.1).
 

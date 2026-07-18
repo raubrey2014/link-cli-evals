@@ -11,9 +11,9 @@
 
 import { Eval } from "braintrust";
 import { ExactMatch } from "autoevals";
-import { anthropic, TASK_MODEL } from "../lib/anthropic";
-import { ucpRoutingDataset, UcpFlowDecision } from "../datasets/ucp-routing";
-import { experimentName, ciMetadata } from "../lib/experiment-name";
+import { anthropic, TASK_MODEL } from "../../lib/anthropic";
+import { ucpRoutingDataset, UcpFlowDecision } from "../../datasets/ucp-routing";
+import { experimentName, ciMetadata } from "../../lib/experiment-name";
 
 const SYSTEM_PROMPT = `You are an AI agent implementing the "create-payment-credential" skill for Link CLI (v0.8.1).
 
