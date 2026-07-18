@@ -2,12 +2,15 @@
   "name": "link-cli-evals",
   "version": "1.0.0",
   "scripts": {
-    "eval": "braintrust eval src/evals/merchant-evaluation.eval.ts src/evals/spend-request.eval.ts src/evals/error-recovery.eval.ts src/evals/ucp-routing.eval.ts src/evals/ucp-commands.eval.ts src/evals/ucp-order-status.eval.ts src/evals/ucp-cancellation.eval.ts src/evals/ucp-escalation.eval.ts src/evals/outcome-reporting.eval.ts",
+    "eval": "braintrust eval src/evals/merchant-evaluation.eval.ts src/evals/spend-request.eval.ts src/evals/error-recovery.eval.ts src/evals/ucp-routing.eval.ts src/evals/ucp-commands.eval.ts src/evals/ucp-order-status.eval.ts src/evals/ucp-cancellation.eval.ts src/evals/ucp-escalation.eval.ts src/evals/outcome-reporting.eval.ts src/evals/mpp-pay-before.eval.ts src/evals/mpp-pay-after.eval.ts",
     "eval:ucp": "braintrust eval src/evals/ucp-routing.eval.ts src/evals/ucp-commands.eval.ts src/evals/ucp-escalation.eval.ts",
     "eval:merchant": "braintrust eval src/evals/merchant-evaluation.eval.ts",
     "eval:spend": "braintrust eval src/evals/spend-request.eval.ts",
     "eval:errors": "braintrust eval src/evals/error-recovery.eval.ts",
     "eval:flow": "braintrust eval src/evals/full-flow.eval.ts",
+    "eval:mpp": "braintrust eval src/evals/mpp-pay-before.eval.ts src/evals/mpp-pay-after.eval.ts",
+    "eval:mpp-before": "braintrust eval src/evals/mpp-pay-before.eval.ts",
+    "eval:mpp-after": "braintrust eval src/evals/mpp-pay-after.eval.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

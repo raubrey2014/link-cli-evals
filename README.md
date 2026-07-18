@@ -21,6 +21,7 @@ Eval suite ensuring the `create-payment-credential` skill in link-cli behaves co
 | `ucp-cancellation` | Right cancel target at each flow stage | LLM judge |
 | `ucp-escalation` | Recovery steps when checkout complete returns `requires_escalation` | LLM judge |
 | `outcome-reporting` | Correct `link-cli report` command and classification | LLM judge |
+| `mpp-pay-before` / `mpp-pay-after` | Whether the [link-cli#202](https://github.com/stripe/link-cli/pull/202) `mpp pay` rework (one-shot 402 flow) actually gets agents off the old manual `mpp decode` + `spend-request create` sequence | LLM judge |
 
 ## Setup
 
@@ -38,6 +39,7 @@ npm run eval:merchant
 npm run eval:spend
 npm run eval:errors
 npm run eval:ucp
+npm run eval:mpp             # mpp-pay-before + mpp-pay-after
 ```
 
 ## CI
